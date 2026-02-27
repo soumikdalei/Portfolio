@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soumik Dalei </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080b0f;
+      --bg2: #0d1117;
+      --bg3: #111820;
+      --surface: #161c26;
+      --border: #1e2a3a;
+      --border2: #243040;
+      --green: #00e676;
+      --green-dim: #00e67622;
+      --green-mid: #00e67644;
+      --cyan: #00b8d4;
+      --amber: #ffab40;
+      --red: #ff5252;
+      --purple: #7c4dff;
+      --text: #e0e8f0;
+      --text2: #8899aa;
+      --text3: #4a5a6a;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-display: 'Syne', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 2px; }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,230,118,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,230,118,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8, 11, 15, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--green);
+      cursor: pointer;
+      letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--text2); font-weight: 400; }
+
+    .nav-links { display: flex; }
+
+    .nav-link {
+      background: none; border: none;
+      color: var(--text2);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 6px 13px;
+      transition: color 0.2s;
+    }
+    .nav-link::before { content: './'; color: var(--text3); transition: color 0.2s; }
+    .nav-link:hover, .nav-link.active { color: var(--green); }
+    .nav-link:hover::before, .nav-link.active::before { color: var(--green-mid); }
+
+    .nav-status {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.7rem; color: var(--text3);
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,230,118,.4)}
+      50%{opacity:.7;box-shadow:0 0 0 4px rgba(0,230,118,0)}
+    }
+
+    .section { min-height: 100vh; padding: 100px 0 80px; position: relative; z-index: 1; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+    .section-label { font-size: 0.7rem; color: var(--green); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .section-label::before { content: '// '; color: var(--text3); }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800; color: var(--text);
+      margin-bottom: 3rem; line-height: 1.1;
+    }
+
+    /* HOME */
+    #home { min-height: 100vh; display: flex; align-items: center; }
+
+    .home-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+
+    .home-prompt { font-size: 0.72rem; color: var(--text3); margin-bottom: 1rem; }
+    .home-prompt span { color: var(--green); }
+
+    .home-name {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 800; line-height: 1.05;
+      margin-bottom: 0.5rem; color: var(--text);
+    }
+
+    .home-title { font-size: 0.95rem; color: var(--cyan); margin-bottom: 1.5rem; }
+
+    .home-bio {
+      font-size: 0.82rem; color: var(--text2);
+      line-height: 1.85; margin-bottom: 1.5rem; max-width: 500px;
+    }
+
+    .home-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 2rem; }
+
+    .tag { font-size: 0.68rem; padding: 3px 9px; border: 1px solid var(--border2); border-radius: 2px; color: var(--text2); background: var(--surface); }
+    .tag-green { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+    .tag-cyan { border-color: var(--cyan); color: var(--cyan); background: rgba(0,184,212,.08); }
+    .tag-amber { border-color: var(--amber); color: var(--amber); background: rgba(255,171,64,.08); }
+    .tag-purple { border-color: var(--purple); color: var(--purple); background: rgba(124,77,255,.08); }
+    .tag-ml { border-color: #ff5252; color: #ff5252; background: rgba(255,82,82,.08); }
+
+    .btn-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 22px; font-family: var(--font-mono); font-size: 0.78rem;
+      cursor: pointer; border-radius: 3px; transition: all 0.2s; text-decoration: none;
+    }
+    .btn-primary { background: var(--green); color: #000; border: none; font-weight: 700; }
+    .btn-primary:hover { background: #00ff88; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,230,118,.3); }
+    .btn-secondary { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+    .btn-secondary:hover { color: var(--green); border-color: var(--green); }
+
+    /* TERMINAL */
+    .terminal-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden; font-size: 0.76rem;
+    }
+    .terminal-header {
+      background: var(--surface); padding: 10px 16px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green-mac { background: #28c840; }
+    .terminal-title { margin-left: 6px; color: var(--text3); font-size: 0.7rem; }
+    .terminal-body { padding: 18px; line-height: 2.1; }
+    .t-comment { color: var(--text3); }
+    .t-key { color: var(--cyan); }
+    .t-val { color: var(--green); }
+    .t-str { color: var(--amber); }
+    .t-num { color: var(--purple); }
+    .cursor { display: inline-block; width: 8px; height: 1em; background: var(--green); vertical-align: text-bottom; animation: blink 1s step-end infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* STATS */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--border); margin-top: 3rem;
+      border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+    }
+    .stat-item { background: var(--surface); padding: 1.5rem; text-align: center; }
+    .stat-num { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; color: var(--green); display: block; }
+    .stat-label { font-size: 0.68rem; color: var(--text3); margin-top: 4px; letter-spacing: 1px; }
+
+    /* SKILLS */
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+    .skill-category { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; transition: border-color 0.2s; }
+    .skill-category:hover { border-color: var(--border2); }
+    .skill-cat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+    .skill-cat-icon { font-size: 1.1rem; }
+    .skill-cat-name { font-size: 0.78rem; color: var(--text2); font-weight: 600; }
+    .skill-cat-count { margin-left: auto; font-size: 0.63rem; color: var(--text3); background: var(--bg2); padding: 2px 8px; border-radius: 10px; }
+    .skill-list { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .skill-pill { font-size: 0.68rem; padding: 4px 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: 3px; color: var(--text2); transition: all 0.15s; cursor: default; }
+    .skill-pill:hover { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+
+    /* EDUCATION */
+    .edu-timeline { display: flex; flex-direction: column; gap: 1.5rem; }
+    .edu-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; display: flex; gap: 1.5rem; align-items: flex-start; transition: border-color 0.2s; }
+    .edu-card:hover { border-color: var(--border2); }
+    .edu-year { font-size: 0.68rem; color: var(--text3); white-space: nowrap; min-width: 80px; padding-top: 3px; }
+    .edu-body h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .edu-body .edu-sub { font-size: 0.78rem; color: var(--cyan); margin-bottom: 6px; }
+    .edu-body .edu-location { font-size: 0.72rem; color: var(--text3); }
+    .edu-score { margin-left: auto; text-align: right; }
+    .edu-score-val { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; color: var(--green); }
+    .edu-score-label { font-size: 0.62rem; color: var(--text3); }
+
+    /* PROJECTS */
+    .projects-filter { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .filter-btn { padding: 4px 14px; font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; border-radius: 2px; transition: all 0.15s; border: 1px solid var(--border2); background: transparent; color: var(--text2); }
+    .filter-btn.active, .filter-btn:hover { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem; }
+
+    .project-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1.5rem;
+      display: flex; flex-direction: column; gap: 0.75rem;
+      transition: all 0.25s; position: relative; overflow: hidden;
+    }
+    .project-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--green), var(--cyan)); opacity: 0; transition: opacity 0.25s; }
+    .project-card:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+    .project-card:hover::before { opacity: 1; }
+
+    .project-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--text); }
+    .project-desc { font-size: 0.77rem; color: var(--text2); line-height: 1.75; }
+    .project-highlights { display: flex; flex-direction: column; gap: 4px; }
+    .project-highlight { font-size: 0.72rem; color: var(--text2); padding-left: 12px; position: relative; line-height: 1.6; }
+    .project-highlight::before { content: '›'; position: absolute; left: 0; color: var(--green); }
+    .project-tech { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .tech-badge { font-size: 0.62rem; padding: 2px 7px; background: var(--bg); border: 1px solid var(--border); border-radius: 2px; color: var(--text3); }
+    .project-tags { display: flex; gap: 0.4rem; }
+    .project-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+    .project-links { display: flex; gap: 0.5rem; }
+    .project-link { font-size: 0.7rem; padding: 4px 12px; border-radius: 2px; text-decoration: none; transition: all 0.15s; border: 1px solid var(--border2); color: var(--text2); background: transparent; cursor: pointer; }
+    .project-link:hover { color: var(--green); border-color: var(--green); }
+
+    /* CERTIFICATIONS */
+    .certs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+    .cert-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; display: flex; align-items: flex-start; gap: 12px; transition: all 0.2s; }
+    .cert-card:hover { border-color: var(--green); transform: translateY(-2px); }
+    .cert-icon { font-size: 1.3rem; min-width: 28px; }
+    .cert-name { font-size: 0.78rem; color: var(--text); font-weight: 600; line-height: 1.4; margin-bottom: 4px; }
+    .cert-year { font-size: 0.65rem; color: var(--text3); }
+
+    /* CONTACT */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 3rem; align-items: start; }
+    .contact-info h3 { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 1rem; color: var(--text); }
+    .contact-info p { font-size: 0.8rem; color: var(--text2); line-height: 1.85; margin-bottom: 2rem; }
+    .contact-channels { display: flex; flex-direction: column; gap: 0.75rem; }
+    .channel { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--text2); }
+    .channel-icon { width: 32px; height: 32px; border: 1px solid var(--border2); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; background: var(--surface); }
+    .channel a { color: var(--cyan); text-decoration: none; }
+    .channel a:hover { color: var(--green); }
+
+    .contact-form { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
+    .form-label { font-size: 0.68rem; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
+    .form-label span { color: var(--red); }
+    .form-input { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 10px 14px; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text); transition: border-color 0.15s; outline: none; width: 100%; }
+    .form-input:focus { border-color: var(--green); }
+    .form-input.error { border-color: var(--red); }
+    .form-input::placeholder { color: var(--text3); }
+    textarea.form-input { resize: vertical; min-height: 120px; }
+    .field-error { font-size: 0.66rem; color: var(--red); }
+    .form-submit { width: 100%; padding: 12px; background: var(--green); color: #000; border: none; border-radius: 4px; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 0.5rem; }
+    .form-submit:hover:not(:disabled) { background: #00ff88; box-shadow: 0 4px 20px rgba(0,230,118,.3); }
+    .form-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .form-message { margin-top: 1rem; padding: 10px 14px; border-radius: 4px; font-size: 0.76rem; }
+    .form-message.success { background: var(--green-dim); border: 1px solid var(--green); color: var(--green); }
+    .form-message.error-msg { background: rgba(255,82,82,.08); border: 1px solid var(--red); color: var(--red); }
+
+    footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; font-size: 0.7rem; color: var(--text3); position: relative; z-index: 1; }
+    footer span { color: var(--green); }
+
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      .home-inner { grid-template-columns: 1fr; gap: 2rem; }
+      .contact-grid { grid-template-columns: 1fr; }
+      nav { padding: 0 1rem; }
+      .stats-row { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 600px) {
+      .projects-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .nav-link::before { display: none; }
+      .nav-status { display: none; }
+      .edu-score { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ─── REAL DATA FROM RESUME ──────────────────────────────────────────
+const PROJECTS = [
+  {
+    id: 1,
+    title: "YelpCamp",
+    description: "A fully responsive campground exploration and review platform with complete authentication and RESTful API design.",
+    highlights: [
+      "Passport.js authentication with secure session management",
+      "25% faster response time via MongoDB indexing optimization",
+      "RESTful API with full CRUD operations and robust error handling"
+    ],
+    tech: ["JavaScript", "Node.js", "Express.js", "MongoDB", "HTML", "CSS"],
+    tags: ["Full Stack", "Web"],
+    github: "https://github.com/soumikdalei/Yelp_Camps",
+    live: "https://yelp-camp-1-4yg4.onrender.com/",
+    featured: true
+  },
+  {
+    id: 2,
+    title: "Job Portal",
+    description: "Feature-rich job portal where users can browse and apply for jobs using advanced filtering, built with a modern React frontend and robust backend API.",
+    highlights: [
+      "JWT-secured REST API for job listings and application tracking",
+      "MongoDB indexing & text search — 25% faster query response",
+      "Advanced filtering by role, location, salary range"
+    ],
+    tech: ["React.js", "Node.js", "Express.js", "MongoDB", "Tailwind CSS", "Vercel"],
+    tags: ["Full Stack", "Web"],
+    github: "https://github.com/soumikdalei/jobportal",
+    live: "https://jobportal-gamma-ten.vercel.app/",
+    featured: true
+  },
+  {
+    id: 3,
+    title: "Food Vision",
+    description: "Deep learning food classification system using CNNs and transfer learning. Identifies food categories from images with high accuracy.",
+    highlights: [
+      "EfficientNetB0 transfer learning achieving 76% test accuracy",
+      "Image preprocessing pipeline with resizing & augmentation",
+      "Visualized performance via accuracy/loss curves & confusion matrices"
+    ],
+    tech: ["Python", "TensorFlow", "Keras", "EfficientNetB0", "NumPy", "Pandas", "Matplotlib", "Google Colab"],
+    tags: ["ML", "Deep Learning"],
+    github: "https://github.com/soumikdalei/Food_Vision",
+    live: null,
+    featured: true
+  },
+  {
+    id: 4,
+    title: "Diabetes Prediction API",
+    description: "Flask-based REST API serving a regression model that predicts diabetes risk scores from 8 clinical input features. Deployed on Render.",
+    highlights: [
+      "Regression model: MAE=0.31, MSE=0.15, RMSE=0.39, R²=0.31",
+      "Structured inference workflow with numeric score + decision message",
+      "Production deployment on Render via Gunicorn WSGI server"
+    ],
+    tech: ["Python", "Flask", "scikit-learn", "Pandas", "NumPy", "Pickle", "Gunicorn", "Render"],
+    tags: ["ML", "Backend"],
+    github: "https://github.com/soumikdalei/Diabetes_model",
+    live: "https://diabetes-model-kvh5.onrender.com/predict",
+    featured: false
+  },
+  {
+    id: 5,
+    title: "Breast Cancer Classification",
+    description: "Deep learning breast cancer classification system using CNNs and transfer learning.",
+    highlights: [
+      "Built a Breast Cancer classification model using CNNs and transfer learning (EfficientNetB0), achieving 98% test accuracy",
+      "Implemented image preprocessing resizing and modular helper utilities for scalability.",
+      "Visualized model performance with accuracy/loss curves and confusion matrices for insights into misclassifications."
+    ],
+    tech: ["Python", "TensorFlow", "Keras", "EfficientNetB0", "NumPy", "Pandas", "Matplotlib", "Google Colab"],
+    tags: ["ML", "Deep Learning"],
+    github: "https://github.com/soumikdalei/Machine-Learning-and-Deep-Learning-projects/blob/main/Breast_Cancer.ipynb",
+    live: null,
+    featured: false
+  },
+  {
+    id: 6,
+    title: "Machine Learning and Deep Learning Projects",
+    description: "Collection of machine learning and deep learning projects built with Python, TensorFlow, Keras, and other relevant libraries.",
+    highlights: [
+      "A repository of various machine learning and deep learning projects, showcasing practical implementations of algorithms and techniques.",
+      
+      "Visualized model performance with accuracy/loss curves and confusion matrices for insights."
+    ],
+    tech: ["Python", "TensorFlow", "Keras", "EfficientNetB0", "NumPy", "Pandas", "Matplotlib", "Google Colab"],
+    tags: ["ML", "Deep Learning"],
+    github: "https://github.com/soumikdalei/Machine-Learning-and-Deep-Learning-projects/",
+    live: null,
+    featured: false
+  }
+];
+
+const SKILLS = [
+  {
+    icon: "⚛️", name: "Frontend",
+    items: ["React.js", "HTML5", "CSS3", "Tailwind CSS", "JavaScript"]
+  },
+  {
+    icon: "⚙️", name: "Backend & APIs",
+    items: ["Node.js", "Express.js", "Flask", "REST APIs", "JWT Authentication"]
+  },
+  {
+    icon: "🗄️", name: "Databases",
+    items: ["MongoDB", "SQL"]
+  },
+  {
+    icon: "🤖", name: "ML & Deep Learning",
+    items: ["TensorFlow", "Keras", "scikit-learn", "CNNs", "Transfer Learning", "Pandas", "NumPy", "Matplotlib"]
+  },
+  {
+    icon: "💻", name: "Languages",
+    items: ["Java", "Python", "JavaScript"]
+  },
+  {
+    icon: "🔧", name: "Tools & Platforms",
+    items: ["Git", "GitHub", "Postman", "Render", "Vercel", "VS Code", "Jupyter Notebook", "Google Colab"]
+  }
+];
+
+const EDUCATION = [
+  {
+    school: "ITER, SOA University",
+    degree: "B.Tech Computer Science Engineering",
+    location: "Bhubaneswar, India",
+    period: "2022 – 2026",
+    score: "8.2",
+    scoreLabel: "CGPA"
+  },
+  {
+    school: "De Paul School",
+    degree: "Indian School Certificate (Std. 12th)",
+    location: "Berhampur, India",
+    period: "2020 – 2021",
+    score: "83.2%",
+    scoreLabel: "Percentage"
+  },
+  {
+    school: "St Vincent's Convent School",
+    degree: "Indian Certificate of Secondary Education (Std. 10th)",
+    location: "Berhampur, India",
+    period: "2018 – 2019",
+    score: "80.8%",
+    scoreLabel: "Percentage"
+  }
+];
+
+const CERTIFICATIONS = [
+  { icon: "💻", name: "Web Developer Bootcamp", year: "2024" },
+  { icon: "☕", name: "Java Certificate", year: "2025" },
+  { icon: "🐍", name: "Python Certificate", year: "2025" },
+  { icon: "📊", name: "Intro to Data Science", year: "2025" },
+  { icon: "🤖", name: "Oracle Cloud Infrastructure AI Foundations Associate", year: "2025" },
+  { icon: "⚡", name: "Salesforce Agentblazer Champion", year: "2025" }
+];
+
+const ALL_TAGS = ["All", "Full Stack", "Web", "ML", "Backend", "Deep Learning"];
+
+// ─── HOOKS ─────────────────────────────────────────────────────────
+function useIntersection(ref) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setVisible(true); obs.unobserve(el); }
+    }, { threshold: 0.1 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return visible;
+}
+
+function FadeIn({ children, delay = 0, className = "" }) {
+  const ref = useRef(null);
+  const visible = useIntersection(ref);
+  return (
+    <div ref={ref} className={`fade-in ${visible ? "visible" : ""} ${className}`}
+      style={{ transitionDelay: `${delay}ms` }}>
+      {children}
+    </div>
+  );
+}
+
+// ─── NAV ───────────────────────────────────────────────────────────
+function Nav({ active, setPage }) {
+  const links = ["home", "skills", "projects", "contact"];
+  return (
+    <nav>
+      <div className="nav-logo" onClick={() => setPage("home")}>
+        soumik<span>.dalei</span>
+      </div>
+      <div className="nav-links">
+        {links.map(l => (
+          <button key={l} className={`nav-link ${active === l ? "active" : ""}`} onClick={() => setPage(l)}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <div className="nav-status">
+        <div className="status-dot" />
+        available for sde roles and internships
+      </div>
+    </nav>
+  );
+}
+
+// ─── HOME ──────────────────────────────────────────────────────────
+function HomePage({ setPage }) {
+  return (
+    <section id="home" className="section">
+      <div className="container">
+        <div className="home-inner">
+          <div>
+            <FadeIn delay={0}>
+              <div className="home-prompt"><span>soumik@portfolio</span>:~$ whoami</div>
+            </FadeIn>
+            <FadeIn delay={100}>
+              <h1 className="home-name">Soumik Dalei</h1>
+            </FadeIn>
+            <FadeIn delay={200}>
+              <div className="home-title">Full-Stack Engineer & ML Practitioner</div>
+            </FadeIn>
+            <FadeIn delay={300}>
+              <p className="home-bio">
+                Software developer blending full stack engineering with machine learning, deep learning, and generative AI.I build REST APIs, deploy ML models, and deliver efficient, production grade applications using Python, JavaScript, and modern tooling.
+              </p>
+            </FadeIn>
+            <FadeIn delay={400}>
+              <div className="home-tags">
+                <span className="tag tag-green">Python</span>
+                <span className="tag tag-cyan">Node.js</span>
+                <span className="tag tag-cyan">React.js</span>
+                <span className="tag tag-amber">MongoDB</span>
+                <span className="tag tag-ml">TensorFlow</span>
+                <span className="tag tag-purple">Flask</span>
+                <span className="tag">Java</span>
+                <span className="tag">Express.js</span>
+              </div>
+            </FadeIn>
+            <FadeIn delay={500}>
+              <div className="btn-row">
+                <button className="btn btn-primary" onClick={() => setPage("projects")}>View Projects →</button>
+                <button className="btn btn-secondary" onClick={() => setPage("contact")}>Get in Touch</button>
+              </div>
+            </FadeIn>
+          </div>
+
+          <FadeIn delay={200}>
+            <div className="terminal-card">
+              <div className="terminal-header">
+                <div className="dot dot-red" />
+                <div className="dot dot-yellow" />
+                <div className="dot dot-green-mac" />
+                <span className="terminal-title">profile.json</span>
+              </div>
+              <div className="terminal-body">
+                <div className="t-comment">// Final-year CS undergrad · SOA University</div>
+                <div>{"{"}</div>
+                <div>&nbsp;&nbsp;<span className="t-key">"name"</span>: <span className="t-str">"Soumik Dalei"</span>,</div>
+               
+                <div>&nbsp;&nbsp;<span className="t-key">"location"</span>: <span className="t-str">"Berhampur, Odisha, India"</span>,</div>
+                <div>&nbsp;&nbsp;<span className="t-key">"graduating"</span>: <span className="t-num">2026</span>,</div>
+                <div>&nbsp;&nbsp;<span className="t-key">"focus"</span>: [</div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span className="t-str">"full stack web development"</span>,</div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span className="t-str">"ml/dl model deployment"</span>,</div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span className="t-str">"gen ai"</span>,</div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span className="t-str">"backend engineering"</span></div>
+                <div>&nbsp;&nbsp;],</div>
+                <div>&nbsp;&nbsp;<span className="t-key">"open_to_roles"</span>: <span className="t-val">true</span>,</div>
+                <div>&nbsp;&nbsp;<span className="t-key">"stack"</span>: <span className="t-str">"MERN + Python/Flask"</span></div>
+                <div>{"}"}</div>
+                <div style={{ marginTop: "8px", color: "var(--text3)" }}>&gt; <span className="cursor" /></div>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+
+        <FadeIn delay={200}>
+          <div className="stats-row">
+            {[
+              { num: "8.2", label: "CGPA at SOA" },
+              { num: "5", label: "Major Projects" },
+              { num: "18", label: "GitHub Repositories" },
+              { num: "6", label: "Certifications" },
+            ].map((s, i) => (
+              <div key={i} className="stat-item">
+                <span className="stat-num">{s.num}</span>
+                <span className="stat-label">{s.label}</span>
+              </div>
+            ))}
+          </div>
+        </FadeIn>
+      </div>
+    </section>
+  );
+}
+
+// ─── SKILLS ────────────────────────────────────────────────────────
+function SkillsPage() {
+  return (
+    <section className="section">
+      <div className="container">
+        <FadeIn>
+          <div className="section-label">skills</div>
+          <h2 className="section-title">Tech Stack</h2>
+        </FadeIn>
+
+        <div className="skills-grid">
+          {SKILLS.map((cat, i) => (
+            <FadeIn key={cat.name} delay={i * 80}>
+              <div className="skill-category">
+                <div className="skill-cat-header">
+                  <span className="skill-cat-icon">{cat.icon}</span>
+                  <span className="skill-cat-name">{cat.name}</span>
+                  <span className="skill-cat-count">{cat.items.length} tools</span>
+                </div>
+                <div className="skill-list">
+                  {cat.items.map(item => (
+                    <span key={item} className="skill-pill">{item}</span>
+                  ))}
+                </div>
+              </div>
+            </FadeIn>
+          ))}
+        </div>
+
+        <FadeIn delay={200}>
+          <div style={{ marginTop: "3rem" }}>
+            <div className="section-label" style={{ marginBottom: "1.5rem" }}>education</div>
+            <div className="edu-timeline">
+              {EDUCATION.map((edu, i) => (
+                <div key={i} className="edu-card">
+                  <div className="edu-year">{edu.period}</div>
+                  <div className="edu-body">
+                    <h3>{edu.school}</h3>
+                    <div className="edu-sub">{edu.degree}</div>
+                    <div className="edu-location">📍 {edu.location}</div>
+                  </div>
+                  <div className="edu-score">
+                    <div className="edu-score-val">{edu.score}</div>
+                    <div className="edu-score-label">{edu.scoreLabel}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </FadeIn>
+      </div>
+    </section>
+  );
+}
+
+// ─── PROJECTS ──────────────────────────────────────────────────────
+function ProjectsPage() {
+  const [activeTag, setActiveTag] = useState("All");
+  const filtered = activeTag === "All" ? PROJECTS : PROJECTS.filter(p => p.tags.includes(activeTag));
+
+  return (
+    <section className="section">
+      <div className="container">
+        <FadeIn>
+          <div className="section-label">projects</div>
+          <h2 className="section-title">Engineering Work</h2>
+        </FadeIn>
+        <FadeIn delay={100}>
+          <div className="projects-filter">
+            {ALL_TAGS.map(tag => (
+              <button key={tag} className={`filter-btn ${activeTag === tag ? "active" : ""}`} onClick={() => setActiveTag(tag)}>
+                {tag === "All" ? "// all" : tag}
+              </button>
+            ))}
+          </div>
+        </FadeIn>
+        <div className="projects-grid">
+          {filtered.map((project, i) => (
+            <FadeIn key={project.id} delay={i * 80}>
+              <ProjectCard project={project} />
+            </FadeIn>
+          ))}
+        </div>
+
+        {/* Certifications */}
+        <FadeIn delay={100}>
+          <div style={{ marginTop: "4rem" }}>
+            <div className="section-label" style={{ marginBottom: "1.5rem" }}>certifications</div>
+            <div className="certs-grid">
+              {CERTIFICATIONS.map((cert, i) => (
+                <div key={i} className="cert-card">
+                  <span className="cert-icon">{cert.icon}</span>
+                  <div>
+                    <div className="cert-name">{cert.name}</div>
+                    <div className="cert-year">{cert.year}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </FadeIn>
+      </div>
+    </section>
+  );
+}
+
+function ProjectCard({ project }) {
+  const tagColors = { "ML": "tag-ml", "Web": "tag-cyan", "Full Stack": "tag-green", "Backend": "tag-cyan", "Deep Learning": "tag-ml" };
+  return (
+    <div className="project-card">
+      <div className="project-title">{project.title}</div>
+      <div className="project-tags">
+        {project.tags.map(t => <span key={t} className={`tag ${tagColors[t] || ""}`}>{t}</span>)}
+      </div>
+      <div className="project-desc">{project.description}</div>
+      <div className="project-highlights">
+        {project.highlights.map((h, i) => <div key={i} className="project-highlight">{h}</div>)}
+      </div>
+      <div className="project-tech">
+        {project.tech.map(t => <span key={t} className="tech-badge">{t}</span>)}
+      </div>
+      <div className="project-footer">
+        <div className="project-links">
+          <a className="project-link" href={project.github} target="_blank" rel="noopener">GitHub ↗</a>
+          {project.live
+            ? <a className="project-link" href={project.live} target="_blank" rel="noopener">Live ↗</a>
+            : <span className="project-link" style={{ opacity: 0.3, cursor: "default" }}>Private</span>
+          }
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── CONTACT ───────────────────────────────────────────────────────
+function ContactPage() {
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState(null);
+  const [serverMsg, setServerMsg] = useState("");
+
+  const validate = () => {
+    const e = {};
+    if (!form.name.trim() || form.name.trim().length < 2) e.name = "Name must be at least 2 characters";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Valid email required";
+    if (!form.message.trim() || form.message.trim().length < 10) e.message = "Message must be at least 10 characters";
+    return e;
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm(f => ({ ...f, [name]: value }));
+    if (errors[name]) setErrors(er => ({ ...er, [name]: undefined }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const errs = validate();
+    if (Object.keys(errs).length) { setErrors(errs); return; }
+    setStatus("loading");
+    try {
+      const res = await fetch("https://portfolio-backend-3-3fj1.onrender.com/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setStatus("success");
+        setServerMsg(data.message || "Message received! I'll get back to you soon.");
+        setForm({ name: "", email: "", subject: "", message: "" });
+      } else {
+        setStatus("error");
+        setServerMsg(data.error || "Something went wrong. Please try again.");
+        if (data.errors) setErrors(data.errors);
+      }
+    } catch {
+      setStatus("error");
+      setServerMsg("Network error. Please try again.");
+    }
+  };
+
+  return (
+    <section className="section">
+      <div className="container">
+        <FadeIn>
+          <div className="section-label">contact</div>
+          <h2 className="section-title">Let's Connect</h2>
+        </FadeIn>
+        <div className="contact-grid">
+          <FadeIn delay={100}>
+            <div className="contact-info">
+              <h3>Open to Opportunities</h3>
+              <p>
+                Final year student graduating in 2026. Actively seeking full time SDE, backend, or ML engineering roles.
+                I respond to all messages within 24 hours.
+              </p>
+              <div className="contact-channels">
+                {[
+                  { icon: "📧", label: "Email", val: "soumikdalei@gmail.com", href: "mailto:soumikdalei@gmail.com" },
+                  { icon: "📱", label: "Phone", val: "+91 7735468218", href: "tel:+917735468218" },
+                  { icon: "💼", label: "LinkedIn", val: "Soumik Dalei", href: "https://www.linkedin.com/in/soumik-dalei-965815248/" },
+                  { icon: "🐙", label: "GitHub", val: "soumikdalei", href: "https://github.com/soumikdalei" },
+                  { icon: "📍", label: "Location", val: "Berhampur, Odisha – 760001", href: null },
+                ].map(c => (
+                  <div key={c.label} className="channel">
+                    <div className="channel-icon">{c.icon}</div>
+                    <div>
+                      <div style={{ fontSize: "0.63rem", color: "var(--text3)", marginBottom: "2px" }}>{c.label}</div>
+                      {c.href
+                        ? <a href={c.href} target="_blank" rel="noopener">{c.val}</a>
+                        : <span style={{ color: "var(--text2)" }}>{c.val}</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </FadeIn>
+
+          <FadeIn delay={200}>
+            <div className="contact-form">
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Name <span>*</span></label>
+                  <input className={`form-input ${errors.name ? "error" : ""}`} name="name" value={form.name} onChange={handleChange} placeholder="Your name" />
+                  {errors.name && <span className="field-error">{errors.name}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Email <span>*</span></label>
+                  <input className={`form-input ${errors.email ? "error" : ""}`} name="email" type="email" value={form.email} onChange={handleChange} placeholder="your@email.com" />
+                  {errors.email && <span className="field-error">{errors.email}</span>}
+                </div>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Subject</label>
+                <input className="form-input" name="subject" value={form.subject} onChange={handleChange} placeholder="SDE Role / Internship / Collaboration" />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Message <span>*</span></label>
+                <textarea className={`form-input ${errors.message ? "error" : ""}`} name="message" value={form.message} onChange={handleChange} placeholder="Tell me about the opportunity or what you'd like to discuss..." rows={5} />
+                {errors.message && <span className="field-error">{errors.message}</span>}
+              </div>
+              <button className="form-submit" onClick={handleSubmit} disabled={status === "loading"}>
+                {status === "loading" ? "Sending..." : "Send Message →"}
+              </button>
+              {status === "success" && <div className="form-message success">✓ {serverMsg}</div>}
+              {status === "error" && <div className="form-message error-msg">✗ {serverMsg}</div>}
+            </div>
+          </FadeIn>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── APP ───────────────────────────────────────────────────────────
+function App() {
+  const [page, setPage] = useState("home");
+  const pages = { home: HomePage, skills: SkillsPage, projects: ProjectsPage, contact: ContactPage };
+  const Page = pages[page] || HomePage;
+
+  return (
+    <>
+      <Nav active={page} setPage={setPage} />
+      <Page setPage={setPage} />
+      <footer>
+        <div><span>Soumik Dalei</span> © 2026</div>
+        <div style={{ marginTop: "6px" }}>
+          <span style={{ color: "var(--green)" }}>{">"}</span>{" "}
+          <span>soumikdalei@gmail.com · +91 7735468218</span>
+        </div>
+      </footer>
+    </>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById("root"));
+</script>
+</body>
+</html>
